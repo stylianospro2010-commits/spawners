@@ -63,13 +63,13 @@ public class SpawnerScreen extends Screen {
         String num = field.getText().isEmpty() ? "0" : field.getText();
         ctx.drawText(textRenderer, "Skeleton Spawners", left + 8 + textRenderer.getWidth(num) + 4, top + 6, 0xFF8A8A8A, false);
 
-        // Spawner grid
-        int shown = Math.min(count, ROWS * 9);
+        // Grid: empty, with three items in the bottom row (like the server panel)
+        ItemStack[] bottom = { new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.SKELETON_SKULL), new ItemStack(Items.SPAWNER) };
         for (int r = 0; r < ROWS; r++)
             for (int c = 0; c < 9; c++) {
                 int x = left + 7 + c * 18, y = top + 17 + r * 18;
                 slot(ctx, x, y);
-                if (r * 9 + c < shown) ctx.drawItem(new ItemStack(Items.SEA_PICKLE), x + 1, y + 1);
+                if (r == ROWS - 1 && c >= 3 && c <= 5) ctx.drawItem(bottom[c - 3], x + 1, y + 1);
             }
 
         // Player inventory

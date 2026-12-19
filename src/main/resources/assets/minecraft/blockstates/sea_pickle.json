@@ -1,1 +1,28 @@
-{ "variants": { "": { "model": "minecraft:block/spawner" } } }
+{
+  "variants": {
+    "pickles=1,waterlogged=true": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=1,waterlogged=false": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=2,waterlogged=true": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=2,waterlogged=false": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=3,waterlogged=true": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=3,waterlogged=false": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=4,waterlogged=true": {
+      "model": "minecraft:block/spawner"
+    },
+    "pickles=4,waterlogged=false": {
+      "model": "minecraft:block/spawner"
+    }
+  }
+}
