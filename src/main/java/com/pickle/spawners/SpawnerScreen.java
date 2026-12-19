@@ -3,7 +3,7 @@ package com.pickle.spawners;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
@@ -43,8 +43,8 @@ public class SpawnerScreen extends Screen {
     @Override
     public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
         super.renderBackground(ctx, mx, my, delta);
-        ctx.drawTexture(RenderLayer::getGuiTextured, TEX, left, top, 0, 0, W, ROWS * 18 + 17, 256, 256);
-        ctx.drawTexture(RenderLayer::getGuiTextured, TEX, left, top + ROWS * 18 + 17, 0, 126, W, 96, 256, 256);
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, TEX, left, top, 0, 0, W, ROWS * 18 + 17, 256, 256);
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, TEX, left, top + ROWS * 18 + 17, 0, 126, W, 96, 256, 256);
 
         // Title text after the editable number
         int tx = left + 8 + 4 + textRenderer.getWidth(field.getText().isEmpty() ? "0" : field.getText());
