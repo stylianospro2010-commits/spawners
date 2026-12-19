@@ -1,0 +1,48 @@
+package com.pickle.spawners;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+
+public class PickleSpawnersClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        // Tooltip: Spawner / Skeleton / ~$ 64K / Interact with Spawn Egg
+        ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            if (!stack.isOf(Items.SEA_PICKLE)) return;
+            lines.clear();
+            lines.add(Text.literal("Spawner").formatted(Formatting.LIGHT_PURPLE));
+            lines.add(Text.literal("Skeleton").formatted(Formatting.YELLOW));
+            lines.add(Text.literal("~$ 64K").formatted(Formatting.GREEN));
+            lines.add(Text.empty());
+            lines.add(Text.literal("Interact with Spawn Egg:").formatted(Formatting.WHITE));
+            lines.add(Text.literal(" Sets Mob Type").formatted(Formatting.BLUE));
+        });
+
+        // Sneak + right-click with the pickle opens the spawner stack screen.
+        // Normal right-click still places it (and it shows as a spawner block).
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            ItemStack s = player.getStackInHand(hand);
+            if (world.isClient && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
+                MinecraftClient.getInstance().setScreen(new SpawnerScreen(s.getCount()));
+                return ActionResult.SUCCESS;
+            }
+            return ActionResult.PASS;
+        });
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            ItemStack s = player.getStackInHand(hand);
+            if (world.isClient && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
+                MinecraftClient.getInstance().setScreen(new SpawnerScreen(s.getCount()));
+                return ActionResult.SUCCESS;
+            }
+            return ActionResult.PASS;
+        });
+    }
+}
