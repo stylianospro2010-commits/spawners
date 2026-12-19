@@ -4,12 +4,15 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 
 public class PickleSpawnersClient implements ClientModInitializer {
     @Override
@@ -26,20 +29,23 @@ public class PickleSpawnersClient implements ClientModInitializer {
             lines.add(Text.literal(" Sets Mob Type").formatted(Formatting.BLUE));
         });
 
-        // Sneak + right-click with the pickle opens the spawner stack screen.
-        // Normal right-click still places it (and it shows as a spawner block).
-        UseItemCallback.EVENT.register((player, world, hand) -> {
-            ItemStack s = player.getStackInHand(hand);
-            if (world.isClient() && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
-                MinecraftClient.getInstance().setScreen(new SpawnerScreen(s.getCount()));
+        // Right-click a PLACED pickle (spawner) -> open the panel.
+        // Hold SHIFT while right-clicking to place another block against it instead.
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (!world.isClient() || hand != Hand.MAIN_HAND || player.isSneaking()) return ActionResult.PASS;
+            BlockPos pos = hit.getBlockPos();
+            if (world.getBlockState(pos).isOf(Blocks.SEA_PICKLE)) {
+                MinecraftClient.getInstance().setScreen(new SpawnerScreen(pos, 64));
                 return ActionResult.SUCCESS;
             }
             return ActionResult.PASS;
         });
-        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+
+        // Sneak + right-click in the air holding a pickle also opens the panel.
+        UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack s = player.getStackInHand(hand);
             if (world.isClient() && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
-                MinecraftClient.getInstance().setScreen(new SpawnerScreen(s.getCount()));
+                MinecraftClient.getInstance().setScreen(new SpawnerScreen(null, s.getCount()));
                 return ActionResult.SUCCESS;
             }
             return ActionResult.PASS;

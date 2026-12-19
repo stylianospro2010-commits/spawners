@@ -3,24 +3,28 @@ package com.pickle.spawners;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 
-/** Client-side "N Skeleton Spawners" screen. The number is editable; it is visual only. */
+import java.util.HashMap;
+import java.util.Map;
+
+/** Client-side "N Skeleton Spawners" panel. The number is editable and remembered per placed block (until you quit the game). */
 public class SpawnerScreen extends Screen {
-    private static final Identifier TEX = Identifier.ofVanilla("textures/gui/container/generic_54.png");
+    private static final Map<BlockPos, Integer> COUNTS = new HashMap<>();
     private static final int W = 176, H = 222, ROWS = 6;
 
+    private final BlockPos pos;
     private int count;
     private int left, top;
     private TextFieldWidget field;
 
-    public SpawnerScreen(int count) {
+    public SpawnerScreen(BlockPos pos, int initial) {
         super(Text.literal("Skeleton Spawners"));
-        this.count = count;
+        this.pos = pos;
+        this.count = pos != null ? COUNTS.getOrDefault(pos, initial) : initial;
     }
 
     @Override
@@ -30,41 +34,57 @@ public class SpawnerScreen extends Screen {
         field = new TextFieldWidget(textRenderer, left + 8, top + 6, 28, 10, Text.empty());
         field.setDrawsBackground(false);
         field.setMaxLength(4);
-        field.setEditableColor(0xFFFFFF);
+        field.setEditableColor(0xFF8A8A8A);
         field.setTextPredicate(s -> s.matches("\\d{0,4}"));
         field.setText(String.valueOf(count));
         field.setChangedListener(s -> {
             try { count = s.isEmpty() ? 0 : Integer.parseInt(s); } catch (NumberFormatException e) { count = 0; }
+            if (pos != null) COUNTS.put(pos, count);
         });
         addDrawableChild(field);
         setInitialFocus(field);
     }
 
+    private void slot(DrawContext ctx, int x, int y) {
+        ctx.fill(x, y, x + 18, y + 18, 0xFF2B2B2B);
+        ctx.fill(x + 1, y + 1, x + 17, y + 17, 0xFF151515);
+    }
+
     @Override
     public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
         super.renderBackground(ctx, mx, my, delta);
-        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, TEX, left, top, 0, 0, W, ROWS * 18 + 17, 256, 256);
-        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, TEX, left, top + ROWS * 18 + 17, 0, 126, W, 96, 256, 256);
+
+        // Dark panel
+        ctx.fill(left - 3, top - 3, left + W + 3, top + H + 3, 0xFF0B0B0B);
+        ctx.fill(left - 2, top - 2, left + W + 2, top + H + 2, 0xFF242424);
+        ctx.fill(left, top, left + W, top + H, 0xFF1A1A1A);
 
         // Title text after the editable number
-        int tx = left + 8 + 4 + textRenderer.getWidth(field.getText().isEmpty() ? "0" : field.getText());
-        ctx.drawText(textRenderer, "Skeleton Spawners", Math.max(tx, left + 8 + 28 + 2) - 2 , top + 6, 0x404040, false);
+        String num = field.getText().isEmpty() ? "0" : field.getText();
+        ctx.drawText(textRenderer, "Skeleton Spawners", left + 8 + textRenderer.getWidth(num) + 4, top + 6, 0xFF8A8A8A, false);
 
-        // Spawner items (rendered with the pickle -> spawner model)
+        // Spawner grid
         int shown = Math.min(count, ROWS * 9);
-        for (int i = 0; i < shown; i++) {
-            ctx.drawItem(new ItemStack(Items.SEA_PICKLE), left + 8 + (i % 9) * 18, top + 18 + (i / 9) * 18);
-        }
+        for (int r = 0; r < ROWS; r++)
+            for (int c = 0; c < 9; c++) {
+                int x = left + 7 + c * 18, y = top + 17 + r * 18;
+                slot(ctx, x, y);
+                if (r * 9 + c < shown) ctx.drawItem(new ItemStack(Items.SEA_PICKLE), x + 1, y + 1);
+            }
 
         // Player inventory
-        ctx.drawText(textRenderer, "Inventory", left + 8, top + H - 94, 0x404040, false);
-        if (client != null && client.player != null) {
-            var inv = client.player.getInventory();
-            for (int r = 0; r < 3; r++)
-                for (int c = 0; c < 9; c++)
-                    drawStack(ctx, inv.getStack(9 + r * 9 + c), left + 8 + c * 18, top + 139 + r * 18);
-            for (int c = 0; c < 9; c++)
-                drawStack(ctx, inv.getStack(c), left + 8 + c * 18, top + 197);
+        ctx.drawText(textRenderer, "Inventory", left + 8, top + H - 94, 0xFFFFFFFF, false);
+        var inv = client != null && client.player != null ? client.player.getInventory() : null;
+        for (int r = 0; r < 3; r++)
+            for (int c = 0; c < 9; c++) {
+                int x = left + 7 + c * 18, y = top + 138 + r * 18;
+                slot(ctx, x, y);
+                if (inv != null) drawStack(ctx, inv.getStack(9 + r * 9 + c), x + 1, y + 1);
+            }
+        for (int c = 0; c < 9; c++) {
+            int x = left + 7 + c * 18, y = top + 196;
+            slot(ctx, x, y);
+            if (inv != null) drawStack(ctx, inv.getStack(c), x + 1, y + 1);
         }
     }
 
