@@ -30,7 +30,7 @@ public class PickleSpawnersClient implements ClientModInitializer {
         // Normal right-click still places it (and it shows as a spawner block).
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack s = player.getStackInHand(hand);
-            if (world.isClient && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
+            if (world.isClient() && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
                 MinecraftClient.getInstance().setScreen(new SpawnerScreen(s.getCount()));
                 return ActionResult.SUCCESS;
             }
@@ -38,7 +38,7 @@ public class PickleSpawnersClient implements ClientModInitializer {
         });
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             ItemStack s = player.getStackInHand(hand);
-            if (world.isClient && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
+            if (world.isClient() && player.isSneaking() && s.isOf(Items.SEA_PICKLE)) {
                 MinecraftClient.getInstance().setScreen(new SpawnerScreen(s.getCount()));
                 return ActionResult.SUCCESS;
             }
