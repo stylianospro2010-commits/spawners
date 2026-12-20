@@ -1,6 +1,8 @@
 package com.pickle.spawners;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.component.DataComponentTypes;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -17,6 +19,11 @@ import net.minecraft.util.math.BlockPos;
 public class PickleSpawnersClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        // Item name (hotbar popup, inventory) = pink-purple "Spawner"
+        DefaultItemComponentEvents.MODIFY.register(context ->
+            context.modify(Items.SEA_PICKLE, builder ->
+                builder.add(DataComponentTypes.ITEM_NAME, Text.literal("Spawner").formatted(Formatting.LIGHT_PURPLE))));
+
         // Tooltip: Spawner / Skeleton / ~$ 64K / Interact with Spawn Egg
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
             if (!stack.isOf(Items.SEA_PICKLE)) return;
